@@ -1,0 +1,25 @@
+name: Merch status check
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Call production merch status endpoint
+        env:
+          MERCH_STATUS_BEARER: ${{ secrets.MERCH_STATUS_BEARER }}
+        run: |
+          set -eu
+          if [ -z "${MERCH_STATUS_BEARER:-}" ]; then
+            echo "::error::Add the MERCH_STATUS_BEARER repository secret before running this workflow."
+            exit 1
+          fi
+          curl --silent --show-error --fail --max-time 120 --connect-timeout 15 \
+            --request POST \
+            --header "Authorization: Bearer ${MERCH_STATUS_BEARER}" \
+            "https://saltmustflow.com/api/jobs/merch-status"
